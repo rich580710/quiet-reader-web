@@ -61,3 +61,28 @@
 /* 格式列固定在筆記本下緣，避開系統在選取範圍上方的選單 */
 .touch .nb-fmt{top:auto!important;bottom:calc(var(--kb,0px) + 14px + env(safe-area-inset-bottom));max-width:calc(100vw - 16px);overflow-x:auto}
 .touch .nb-fmt button{height:42px;min-width:42px}
+
+/* 手機直式、平板分割畫面：工具列在下方，書頁用滿寬度 */
+@media (max-width:720px){
+  .touch #stage{padding:16px 10px 92px}
+  .touch .tool-opts{left:50%;max-width:calc(100% - 16px);overflow-x:auto}
+  .touch .rbar{padding-left:6px;padding-right:6px}
+  .touch .rbar .grp{gap:0}
+  .touch .rbar .vsep{margin:0 2px}
+  .touch .rbar .title{padding:0 6px}
+  .touch .nb-doc{padding-left:72px;padding-right:14px}
+}
+@media (max-width:360px){.touch .rbar .icon-btn,.touch .dock .icon-btn{width:38px}}
+/* 手機橫式：高度不夠放整排直式工具，工具列可以上下捲 */
+@media (max-height:500px) and (min-width:560px){
+  .touch #reader{grid-template-rows:calc(46px + env(safe-area-inset-top)) 1fr calc(40px + env(safe-area-inset-bottom))}
+  .touch .rbar .icon-btn,.touch .back-btn{height:38px}
+  .touch .rbar,.touch .rfoot{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .touch #stage{padding:10px 72px 22px calc(72px + env(safe-area-inset-left))}
+  .touch .dock{left:calc(8px + env(safe-area-inset-left));top:8px;bottom:auto;transform:none;flex-direction:column;max-height:calc(100% - 16px);overflow-y:auto}
+  .touch .dock .icon-btn{flex:none;height:38px}
+  .touch .dock .sep{width:auto;height:1px;flex:none;margin:4px 6px}
+  .touch .tool-opts{left:calc(72px + env(safe-area-inset-left));top:8px;bottom:auto;transform:none;flex-direction:column;max-height:calc(100% - 16px);overflow-y:auto}
+}
+.touch .dock,.touch .tool-opts{scrollbar-width:none}
+.touch .dock::-webkit-scrollbar,.touch .tool-opts::-webkit-scrollbar{display:none}
