@@ -1,0 +1,63 @@
+/* ================= 平板觸控（body.touch，只有網頁版會加上） ================= */
+.touch{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.touch button,.touch .chip,.touch .crumb,.touch .menu,.touch .sel-pop,.touch .dock,.touch .bref,.touch .bm-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch .btn,.touch .search,.touch .select{height:44px}
+.touch .btn.sm,.touch .chip,.touch .crumb{height:40px}
+.touch .select{font-size:15px}
+.touch .icon-btn{width:42px;height:42px}
+.touch .menu button:not(.sw){min-height:44px}
+.touch .menu .menu-row .sw{width:32px;height:32px}
+.touch .menu{max-height:calc(100vh - 24px);overflow:auto;-webkit-overflow-scrolling:touch}
+.touch #shelf{padding-top:max(24px,env(safe-area-inset-top));padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.touch .shelf-head{gap:10px}
+.touch .search{flex:1 1 120px;width:auto;min-width:0;max-width:260px}
+.touch .search input{font-size:16px}
+.touch .item .del{opacity:1;width:38px;height:38px}
+
+/* 閱讀畫面 */
+.touch #reader{grid-template-rows:calc(56px + env(safe-area-inset-top)) 1fr calc(54px + env(safe-area-inset-bottom))}
+.touch .rbar{padding-top:env(safe-area-inset-top)}
+.touch .rfoot{padding-bottom:env(safe-area-inset-bottom)}
+.touch .back-btn{height:42px}
+.touch .nav{display:none}
+.touch .curl{display:none}
+.touch #stage{padding:24px 72px 40px;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+.touch #stage .textLayer,.touch #stage [contenteditable="true"],.touch #stage textarea{-webkit-user-select:text;user-select:text}
+.touch #stage.zoomed{touch-action:pan-x pan-y}
+.touch .tool-pen #stage,.touch .tool-hl #stage,.touch .tool-eraser #stage,.touch .tool-text #stage,.touch .tool-sticky #stage{touch-action:none}
+.touch .anno-text .t-grip{touch-action:none}
+.touch .anno-text .t-grip,.touch .anno-text .t-del{width:30px;height:30px;margin-top:-15px}
+.touch .anno-text .t-grip{left:-34px}.touch .anno-text .t-del{right:-34px}
+.touch .anno-sticky{width:32px;height:32px;margin:-16px 0 0 -16px}
+.touch .sticky-card .sc-head .sw{width:22px;height:22px}
+.touch .sticky-card .sc-head button.x{width:36px;height:36px}
+.touch .sticky-card textarea{font-size:16px}
+.touch .nb-pin{width:28px;height:28px}
+.touch .tool-opts{left:80px}
+.touch .swatch{width:30px;height:30px}
+.touch .size{width:38px;height:38px}
+.touch .sp-btn{height:40px}
+.touch input[type=range].slider{height:6px;touch-action:none}
+.touch input[type=range].slider::-webkit-slider-thumb{width:26px;height:26px}
+@media (orientation:portrait){.touch #modeBtn{display:none}} /* 直式固定單頁 */
+
+/* 筆記本 */
+.touch .nb-inner{bottom:var(--kb,0px)}
+.touch .nb-bar{height:52px}
+.touch .nb-bar .icon-btn{width:42px;height:42px}
+.touch .nb-c,.touch .nb-cell{font-size:16px}
+.touch .t-h1>.nb-c{font-size:26px}.touch .t-h2>.nb-c{font-size:21px}.touch .t-h3>.nb-c{font-size:17.5px}
+.touch .nb-doc{padding-left:76px;padding-right:28px}
+.touch .nb-g{left:calc(var(--ind)*26px - 68px);opacity:.45}
+.touch .nb-b:focus-within>.nb-g{opacity:1}
+.touch .nb-g button{width:32px;height:32px}
+.touch .nb-g .nb-drag,.touch .nb-resizer,.touch .nb-colrs{touch-action:none}
+.touch .nb-resizer{left:-12px;width:24px}
+.touch .nb-resizer::after{left:11px;background:var(--line)}
+.touch .nb-colrs{width:18px;right:-9px}
+.touch .nb-tadd-c,.touch .nb-tadd-r{opacity:.7;background:var(--surface-2)}
+.touch .nb-ck{width:24px;height:24px;margin-top:3px}
+.touch .nb-tg{width:26px;height:30px;margin-top:0}
+/* 格式列固定在筆記本下緣，避開系統在選取範圍上方的選單 */
+.touch .nb-fmt{top:auto!important;bottom:calc(var(--kb,0px) + 14px + env(safe-area-inset-bottom));max-width:calc(100vw - 16px);overflow-x:auto}
+.touch .nb-fmt button{height:42px;min-width:42px}

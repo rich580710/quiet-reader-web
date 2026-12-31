@@ -1,0 +1,23 @@
+/* ================= 有聲書（朗讀） ================= */
+.tts-layer{position:absolute;inset:0;pointer-events:none;z-index:2}
+.tts-hl{position:absolute;background:rgba(246,215,67,.42);border-radius:3px;mix-blend-mode:multiply;box-shadow:0 0 0 2px rgba(246,215,67,.42);transition:top .2s,left .2s}
+.tone-night .tts-hl{mix-blend-mode:normal;background:rgba(246,215,67,.22);box-shadow:0 0 0 2px rgba(246,215,67,.22)}
+
+.tts-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:22;display:flex;align-items:center;gap:6px;
+  width:min(620px, calc(100% - 200px));padding:8px 10px 8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-md);animation:pop .18s ease}
+.tts-play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;transition:filter .15s}
+.tts-play:hover{filter:brightness(1.07)}
+.tts-play svg.i{width:20px;height:20px}
+.tts-play.paused svg.i{fill:currentColor;transform:translateX(1px)}
+.tts-bar .icon-btn svg.i{width:18px;height:18px}
+.tts-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:0 8px}
+.tts-info span{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tts-prog{height:3px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.tts-prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.tts-chip{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink-2);font-size:13px;cursor:pointer;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.tts-chip:hover{background:var(--surface-2);color:var(--ink)}
+.tts-on .nav{top:calc(50% - 30px)}
+@media (max-width:720px){
+  .tts-bar{width:calc(100% - 24px);bottom:76px;border-radius:20px;flex-wrap:wrap}
+  .tts-info{order:-1;flex-basis:100%;padding:2px 6px 4px}
+}
