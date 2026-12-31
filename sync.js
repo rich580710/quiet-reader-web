@@ -302,10 +302,12 @@ async function syncNow(opts = {}) {
   const h = syncHost();
   if (!h || sync.busy) return false;
   if (R.open) { if (!opts.auto) toast('請先回到書櫃再同步'); return false; }
-  // 網頁版登入到期：手動同步就轉去登入（回來後自動接著同步），自動同步只提醒
+  // 網頁版登入到期：轉去登入，回來後自動接著同步。自動同步用不顯示畫面的方式登入，行不通才提醒
   if (webHost && !webHost.hasToken()) {
-    if (opts.auto) { toast('修改已存在這台裝置，但還沒同步到雲端。請按右上角「同步」', 5000); syncUpdateBtn(); }
-    else webHost.login();
+    if (!opts.auto) { webHost.login(); return false; }
+    const idle = () => !R.holdId && !R.open && $('#modal').hidden && !document.activeElement?.closest?.('input,textarea'); // 正要看書或輸入時不要跳走
+    if (await webHost.canSilent() && idle()) { webHost.login(true); return false; }
+    if (!R.open) toast('修改已存在這台裝置，但還沒同步到雲端。請按右上角「同步」', 5000); syncUpdateBtn();
     return false;
   }
   sync.busy = true; $('#syncBtn').classList.add('busy');
@@ -385,8 +387,8 @@ const syncWaitIdle = async () => { while (sync.busy) await new Promise(r => setT
 // 開啟程式：書櫃載入完成後同步一次
 appReady.then(async () => {
   await syncUpdateBtn();
-  if (webHost?.result.error) toast('沒有完成連結：' + webHost.result.error, 7000);
-  if (sync.linked) syncNow({ auto: !webHost?.result.returned || !!webHost.result.error }); // 登入失敗回來不能當成手動同步，否則會一直轉去登入。清「最近刪除」在同步合併完成後做
+  if (webHost?.result.error && !webHost.result.silent) toast('沒有完成連結：' + webHost.result.error, 7000);
+  if (sync.linked) syncNow({ auto: !webHost?.result.returned || webHost.result.silent || !!webHost.result.error }); // 登入失敗回來不能當成手動同步，否則會一直轉去登入。清「最近刪除」在同步合併完成後做
   else if (await purgeTrash().catch(() => 0)) await loadShelf();
 });
 

@@ -6,7 +6,8 @@
 
    登入方式：整頁轉到 Google 登入頁，允許後轉回來，權杖放在網址的 # 後面。
    （不用彈出視窗：從 iPad 主畫面開啟的網頁程式裡，彈出視窗不可靠）
-   網頁版拿不到長期憑證，權杖約一小時到期，到期後要再按一次同步重新登入。
+   網頁版拿不到長期憑證，權杖約一小時到期。到期後自動同步會先在背景重新登入（silent：轉到 Google 再馬上轉回來，
+   不顯示任何畫面）；Google 要求使用者親自操作時才改成提醒，由使用者按「同步」。
    ===================================================================== */
 const webHost = (() => {
   if (window.chrome?.webview || !/^https?:$/.test(location.protocol)) return null; // 電腦版不使用
@@ -19,16 +20,17 @@ const webHost = (() => {
   const random = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 
   // 從 Google 登入頁轉回來：取出網址裡的權杖並立刻從網址列清掉
-  const result = { returned: false, error: '' };
+  const result = { returned: false, silent: false, error: '' };
   const back = new URLSearchParams(location.hash.slice(1));
   if (back.has('state') && (back.has('access_token') || back.has('error'))) {
     history.replaceState(null, '', location.pathname + location.search);
     const expected = get('state'); set('state', null);
-    result.returned = true;
-    if (!expected || back.get('state') !== expected) result.error = '登入回應不符，請再試一次';
+    result.returned = true; result.silent = !!expected?.silent;
+    if (!expected || back.get('state') !== expected.value) result.error = '登入回應不符，請再試一次';
     else if (back.has('error')) result.error = back.get('error') === 'access_denied' ? '沒有按「允許」' : back.get('error');
     else if (!(back.get('scope') || '').split(' ').includes(SCOPE)) result.error = '沒有勾選雲端硬碟的存取權限';
-    else set('token', { value: back.get('access_token'), until: Date.now() + (+back.get('expires_in') - 120) * 1000 });
+    else { set('noSilent', null); set('token', { value: back.get('access_token'), until: Date.now() + (+back.get('expires_in') - 120) * 1000 }); }
+    if (result.error && result.silent) set('noSilent', true); // 自動登入行不通：不再自動嘗試，直到使用者自己登入成功
   }
 
   const validToken = () => { const t = get('token'); return t && t.until > Date.now() ? t.value : ''; };
@@ -49,12 +51,17 @@ const webHost = (() => {
     hasToken: () => !!validToken(),
     needsInstall: () => navigator.standalone === false && navigator.maxTouchPoints > 1, // iPad 的 Safari，還沒從主畫面開啟
 
-    login() {
-      const state = random(16); set('state', state);
+    // 可不可以自動重新登入：之前登入過、上次沒有失敗、而且連得到 Google（沒有網路時轉過去會卡在錯誤畫面）
+    async canSilent() {
+      if (!get('account') || get('noSilent') || (result.returned && result.silent) || !navigator.onLine) return false;
+      try { await fetch('https://accounts.google.com/generate_204', { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(4000) }); return true; } catch { return false; }
+    },
+    login(silent = false) {
+      const state = random(16); set('state', { value: state, silent });
       const account = get('account');
       location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
         client_id: clientId, redirect_uri: location.origin + location.pathname, response_type: 'token', scope: SCOPE, state,
-        ...(account ? { login_hint: account } : { prompt: 'select_account' })
+        ...(account ? { login_hint: account } : { prompt: 'select_account' }), ...(silent ? { prompt: 'none' } : {})
       });
     },
     // ---- 以下與 靜讀書房.exe 的 SyncHost 同名 ----
