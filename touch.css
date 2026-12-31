@@ -113,3 +113,8 @@
   .touch .rm-tight .tool-opts{bottom:118px}
 }
 @media (max-height:500px){.touch .rm-narrow #stage{padding-right:10px}}
+/* 直放：筆記本蓋滿整個畫面 */
+@media (orientation:portrait){
+  .touch #nbPane{position:absolute;inset:0;width:100%!important;border-left:0}
+  .touch .nb-resizer,.touch #nbFullBtn{display:none}
+}

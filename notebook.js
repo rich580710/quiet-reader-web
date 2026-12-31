@@ -987,7 +987,7 @@ async function nbReveal(bid) {
 // 點選位置（pick）只是暫時隱藏，保留游標位置，選好或取消（cancelPick）就回來
 function nbShowPage(pick) {
   if ($('#reader').classList.contains('nb-full')) nbSetFull(false);
-  if (nbTouch() || innerWidth > 900 || !nb.open) return; // 並排時看得到書頁，不用收起筆記本
+  if (!nb.open || (nbTouch() ? innerWidth > innerHeight : innerWidth > 900)) return; // 並排時看得到書頁，不用收起筆記本
   if (pick) $('#reader').classList.add('nb-peek'); else NB.toggle(false, true);
 }
 function nbSetFull(on) {
@@ -996,7 +996,7 @@ function nbSetFull(on) {
   $('#nbFullBtn').title = on ? '回到並排檢視' : '專注寫作（全寬）';
 }
 
-// 書和筆記本左右並排。平板與手機預設各半，螢幕窄所以兩邊可以縮到更小；電腦維持原本的範圍
+// 書和筆記本左右並排。平板與手機橫放時預設各半（直放時筆記本蓋滿畫面，見 touch.css），螢幕窄所以兩邊可以縮到更小；電腦維持原本的範圍
 const nbTouch = () => document.body.classList.contains('touch');
 function nbPaneClamp(px, W) {
   if (!nbTouch()) return clamp(px, 320, Math.max(320, W - 360));
