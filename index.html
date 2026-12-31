@@ -376,9 +376,9 @@ kbd{font-family:inherit;font-size:11px;padding:0 5px;border-radius:5px;border:1p
   .rbar .title{padding:0 4px}
 }
 </style>
-<link rel="stylesheet" href="notebook.css?v=20261231a">
+<link rel="stylesheet" href="notebook.css?v=20261231b">
 <link rel="stylesheet" href="tts.css?v=20261112b">
-<link rel="stylesheet" href="touch.css?v=20261231b">
+<link rel="stylesheet" href="touch.css?v=20261231c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -1927,7 +1927,7 @@ stage.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); setZ
 
 // 只在視窗／側欄真的改變大小時重排（監看外層，不受捲軸影響），且尺寸沒變就不重繪
 new ResizeObserver(debounce(() => {
-  if (!R.open || !R.box || $('#stage').offsetWidth < 200) return;
+  if (!R.open || !R.box || $('#stage').offsetWidth < (webHost ? 90 : 200)) return;
   const b = computeBox();
   if (b.w !== R.box.w || b.h !== R.box.h || isSpread() !== $('#book').classList.contains('spread')) renderView();
 }, 160)).observe($('.rmain'));
@@ -2068,12 +2068,12 @@ const appReady = (async () => {
   if (!window.pdfjsLib) toast('PDF 元件載入失敗：請確認 lib 資料夾和 reader.html 放在同一個位置', 8000);
 })();
 </script>
-<script src="notebook.js?v=20261231b"></script>
+<script src="notebook.js?v=20261231c"></script>
 <script src="web-config.js?v=20261231a"></script>
 <script src="webhost.js?v=20261231b"></script>
 <script src="sync.js?v=20261231e"></script>
 <script src="tts.js?v=20261112m"></script>
-<script src="touch.js?v=20261231a"></script>
+<script src="touch.js?v=20261231b"></script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.error(e));
 navigator.storage?.persist?.(); // 請系統不要自動清掉書與筆記

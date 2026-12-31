@@ -987,13 +987,25 @@ async function nbReveal(bid) {
 // 點選位置（pick）只是暫時隱藏，保留游標位置，選好或取消（cancelPick）就回來
 function nbShowPage(pick) {
   if ($('#reader').classList.contains('nb-full')) nbSetFull(false);
-  if (innerWidth > 900 || !nb.open) return;
+  if (nbTouch() || innerWidth > 900 || !nb.open) return; // 並排時看得到書頁，不用收起筆記本
   if (pick) $('#reader').classList.add('nb-peek'); else NB.toggle(false, true);
 }
 function nbSetFull(on) {
   $('#reader').classList.toggle('nb-full', on);
   setIcon($('#nbFullBtn'), on ? 'shrink' : 'expand');
   $('#nbFullBtn').title = on ? '回到並排檢視' : '專注寫作（全寬）';
+}
+
+// 書和筆記本左右並排。平板與手機預設各半，螢幕窄所以兩邊可以縮到更小；電腦維持原本的範圍
+const nbTouch = () => document.body.classList.contains('touch');
+function nbPaneClamp(px, W) {
+  if (!nbTouch()) return clamp(px, 320, Math.max(320, W - 360));
+  const lo = Math.min(W / 2, Math.max(150, W * .22));
+  return clamp(px, lo, W - lo);
+}
+function nbFitPane() {
+  const W = $('.rbody').offsetWidth || innerWidth;
+  $('#nbPane').style.width = Math.round(nbPaneClamp(prefs.get('nbw', nbTouch() ? .5 : .44) * W, W)) + 'px';
 }
 
 /* ---------- 公開介面 ---------- */
@@ -1022,8 +1034,7 @@ const NB = {
     nb.open = on;
     rd.classList.toggle('nb-open', on); $('#nbBtn').classList.toggle('on', on);
     if (on) {
-      const frac = prefs.get('nbw', .44), W = $('.rbody').offsetWidth || innerWidth;
-      $('#nbPane').style.width = Math.round(clamp(frac * W, 320, Math.max(320, W - 360))) + 'px';
+      nbFitPane();
       nbRenderHead(); nbRender();
       if (!silent && nb.blocks.length === 1 && !nb.blocks[0].h) setTimeout(() => nbFocus(nb.blocks[0].id, 'start'), 50);
     }
@@ -1372,12 +1383,12 @@ function nbPlaceNew(blk) {
     e.preventDefault();
     const pane = $('#nbPane'), body = $('.rbody'), sx = e.clientX, sw = pane.offsetWidth, W = body.offsetWidth;
     document.body.classList.add('nb-resizing');
-    const mv = ev => { pane.style.width = clamp(sw - (ev.clientX - sx), 320, Math.max(320, W - 360)) + 'px'; };
+    const mv = ev => { pane.style.width = nbPaneClamp(sw - (ev.clientX - sx), W) + 'px'; };
     const up = () => {
       document.body.classList.remove('nb-resizing');
-      removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       prefs.set('nbw', pane.offsetWidth / W);
     };
-    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
 })();

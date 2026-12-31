@@ -86,3 +86,30 @@
 }
 .touch .dock,.touch .tool-opts{scrollbar-width:none}
 .touch .dock::-webkit-scrollbar,.touch .tool-opts::-webkit-scrollbar{display:none}
+
+/* 書和筆記本並排（class 由 touch.js 依各區的實際寬度加上） */
+.touch #nbPane{min-width:0}
+.touch .nb-resizer{left:-14px;width:28px}
+.touch .nb-resizer::after{left:13px}
+.touch .nb-resizer::before{content:"";position:absolute;left:11px;top:50%;width:6px;height:52px;margin-top:-26px;border-radius:3px;background:var(--ink-3);z-index:1}
+.touch.nb-resizing .nb-resizer::before{background:var(--accent)}
+.touch .nb-tight .nb-bar{padding:0 4px 0 14px}
+.touch .nb-tight .nb-bar-t,.touch .nb-tight .nb-saved{display:none}
+.touch .nb-tight .nb-bar .icon-btn{flex:1 1 0;min-width:0}
+.touch .nb-tight .nb-doc{padding:18px 10px 40vh 46px}
+.touch .nb-tight .nb-title{font-size:22px}
+.touch .nb-tight .nb-g{left:calc(var(--ind)*26px - 34px)}
+.touch .nb-tight .nb-g button:not(.nb-drag){display:none}
+@media (min-height:501px){
+  .touch .rm-narrow #stage{padding:16px 10px 92px}
+  .touch .rm-narrow .dock{left:6px;right:6px;top:auto;bottom:12px;width:fit-content;margin:0 auto;transform:none;flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .touch .rm-narrow .dock .sep{width:1px;height:auto;margin:6px 4px}
+  .touch .rm-narrow .tool-opts{left:6px;right:6px;top:auto;bottom:76px;width:fit-content;max-width:none;margin:0 auto;transform:none;flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .touch .rm-narrow .tool-opts .row{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .touch .rm-narrow .tool-opts .sep-h{width:1px;height:22px;margin:0 2px}
+  .touch .rm-tight #stage{padding:12px 8px 116px}
+  .touch .rm-tight .dock .sep{display:none}
+  .touch .rm-tight .dock .icon-btn{width:38px;height:42px}
+  .touch .rm-tight .tool-opts{bottom:118px}
+}
+@media (max-height:500px){.touch .rm-narrow #stage{padding-right:10px}}

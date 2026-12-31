@@ -192,6 +192,6 @@
 .sp-btn svg.i{width:16px;height:16px}
 
 @media (max-width:900px){
-  #nbPane{position:absolute;right:0;top:0;bottom:0;width:100%!important;min-width:0;box-shadow:var(--shadow-md)}
+  body:not(.touch) #nbPane{position:absolute;right:0;top:0;bottom:0;width:100%!important;min-width:0;box-shadow:var(--shadow-md)}
   .nb-doc{padding:24px 20px 40vh 44px}
 }

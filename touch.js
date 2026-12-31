@@ -147,9 +147,12 @@
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
   }
   // 旋轉螢幕：筆記本寬度依原來的比例重算
-  addEventListener('resize', debounce(() => {
-    if (!nb.open) return;
-    const W = $('.rbody').offsetWidth;
-    $('#nbPane').style.width = Math.round(clamp(prefs.get('nbw', .44) * W, 320, Math.max(320, W - 360))) + 'px';
-  }, 200));
+  addEventListener('resize', debounce(() => { if (nb.open) nbFitPane(); }, 100));
+  // 書頁區與筆記本各自依「自己的寬度」調整版面（並排時和螢幕寬度無關）
+  const sizes = new ResizeObserver(() => {
+    const w = $('.rmain').offsetWidth, p = $('#nbPane').offsetWidth, c = $('#reader').classList;
+    if (w) { c.toggle('rm-narrow', w <= 600); c.toggle('rm-tight', w <= 350); }
+    if (p) c.toggle('nb-tight', p <= 340);
+  });
+  sizes.observe($('.rmain')); sizes.observe($('#nbPane'));
 })();
