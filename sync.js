@@ -291,11 +291,33 @@ async function syncMerge(store, snap, me, st) {
 }
 
 async function syncBuildSnapshot(me) {
+  // 把每份筆記本目前的版本記進它自己的紀錄：之後在這台繼續編輯，別台看得出是接在這一版後面改的，不會誤判成兩邊都改過
+  for (const b of await DB.all('books')) {
+    const s = syncNbSig(b.nb); if (!s || (b.nb.anc || []).includes(s)) continue;
+    if (b.id !== R.holdId) await DB.putRaw('books', { ...b, nb: syncAddAnc(b.nb, s) });
+    else if (R.book?.id === b.id && R.book.nb) { R.book.nb = syncAddAnc(R.book.nb, s); await saveMetaNow(); } // 正在看的書以閱讀器手上的資料為準
+  }
   const books = (await DB.all('books')).map(b => { const c = { ...b }; delete c._sync; return c; });
   const files = {};
   for (const b of books) { const f = await DB.get('files', b.id); if (f) files[b.id] = f.blob.size; }
   return { app: 'quiet-reader-sync', version: 1, device: me, at: Date.now(), books, annos: await DB.all('annos'), folders: await DB.all('folders'), tombs: await DB.all('tombs'), files };
 }
+
+// 上傳這台的資料：雲端缺少的 PDF，以及自己的快照
+async function syncUploadMine(store, me, say, st = { uploaded: 0 }) {
+  const mine = await syncBuildSnapshot(me), need = [];
+  for (const [id, size] of Object.entries(mine.files)) if (await store.fileSize(syncPdfPath(id)) !== size) need.push(id);
+  for (const id of need) {
+    const b = mine.books.find(x => x.id === id);
+    say(`同步中：上傳 PDF（${st.uploaded + 1}/${need.length}）「${b?.title || ''}」…`);
+    await store.writePdf(id, (await DB.get('files', id)).blob); st.uploaded++;
+  }
+  say('同步中：上傳筆記與註記…');
+  await store.writeText(syncSnapPath(me.id), JSON.stringify(mine));
+  sync.sent = syncContentSig(mine);
+  return mine;
+}
+const syncContentSig = m => syncHash(JSON.stringify([m.books, m.annos, m.folders, m.tombs]));
 
 /* ---------- 立即同步 ---------- */
 async function syncNow(opts = {}) {
@@ -331,16 +353,7 @@ async function syncNow(opts = {}) {
     // 「最近刪除」超過保留期限的書：合併完才清，才不會刪掉另一台電腦剛還原的書
     await purgeTrash();
     // 上傳：缺少的 PDF 與自己的快照
-    const mine = await syncBuildSnapshot(me);
-    const need = [];
-    for (const [id, size] of Object.entries(mine.files)) if (await store.fileSize(syncPdfPath(id)) !== size) need.push(id);
-    for (const id of need) {
-      const b = mine.books.find(x => x.id === id);
-      t.set(`同步中：上傳 PDF（${st.uploaded + 1}/${need.length}）「${b?.title || ''}」…`);
-      await store.writePdf(id, (await DB.get('files', id)).blob); st.uploaded++;
-    }
-    t.set('同步中：上傳筆記與註記…');
-    await store.writeText(syncSnapPath(me.id), JSON.stringify(mine));
+    const mine = await syncUploadMine(store, me, s => t.set(s), st);
     // 清理：已被刪除、而且所有電腦的快照都不再用到的 PDF
     const used = new Set(), gone = new Set();
     for (const s of [mine, ...snaps]) { (s.books || []).forEach(b => used.add(b.id)); (s.tombs || []).forEach(x => { if (x.s === 'books') gone.add(x.id); }); }
@@ -394,9 +407,28 @@ appReady.then(async () => {
 
 // 網頁版沒有「關閉程式前」可以等（iPad 會直接中斷），改成看完一本書回到書櫃、或切回程式時同步
 function syncAfterReading() {
-  if (webHost && sync.linked) setTimeout(() => { syncUpdateBtn(); syncNow({ auto: true }); }, 600); // 登入到期時 syncNow 會提醒
+  if (webHost && sync.linked) setTimeout(async () => { await syncWaitIdle(); // 看書途中的上傳還沒結束就等它
+    syncUpdateBtn(); syncNow({ auto: true }); }, 600); // 登入到期時 syncNow 會提醒
 }
+// 網頁版看書途中：每 2 分鐘、以及切到別的畫面時，把修改上傳。只上傳不合併，所以不會動到正在看的書；失敗就等下一輪
+async function syncWhileReading() {
+  if (!R.open || !R.book || !sync.linked || sync.busy) return;
+  if (!webHost.hasToken()) { // 看書時不能跳去登入，只提醒一次
+    if (!sync.toldExpired) { sync.toldExpired = true; toast('Google 登入已到期，接下來的修改先存在這台裝置。回到書櫃時會再同步', 6000); }
+    return;
+  }
+  sync.toldExpired = false; sync.busy = true;
+  try {
+    NB.flush(); await saveMetaNow();
+    const me = { id: await webHost.DeviceId(), name: await webHost.DeviceName() };
+    if (syncContentSig(await syncBuildSnapshot(me)) === sync.sent) return; // 沒有新的修改
+    await syncUploadMine(await syncStore(), me, () => { });
+  } catch (e) { console.warn('看書途中的上傳沒有完成', e); }
+  finally { sync.busy = false; }
+}
+if (webHost) setInterval(() => { if (document.visibilityState === 'visible') syncWhileReading(); }, 120000);
 if (webHost) document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') syncWhileReading();
   if (document.visibilityState === 'visible' && !R.open && Date.now() - prefs.get('syncAt', 0) > 600000) syncAfterReading();
 });
 

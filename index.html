@@ -1123,7 +1123,7 @@ function closeReader() {
 }
 
 let metaTimer = null;
-const saveMetaNow = () => { clearTimeout(metaTimer); metaTimer = null; if (R.book && R.open) DB.put('books', R.book); };
+const saveMetaNow = () => { clearTimeout(metaTimer); metaTimer = null; return R.book && R.open ? DB.put('books', R.book) : Promise.resolve(); };
 const saveMeta = () => { clearTimeout(metaTimer); metaTimer = setTimeout(saveMetaNow, 500); };
 
 function computeBox() {
@@ -2071,7 +2071,7 @@ const appReady = (async () => {
 <script src="notebook.js?v=20261231b"></script>
 <script src="web-config.js?v=20261231a"></script>
 <script src="webhost.js?v=20261231b"></script>
-<script src="sync.js?v=20261231d"></script>
+<script src="sync.js?v=20261231e"></script>
 <script src="tts.js?v=20261112m"></script>
 <script src="touch.js?v=20261231a"></script>
 <script>
